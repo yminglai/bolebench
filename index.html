@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- page:v2 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>BoleBench 伯乐 — a benchmark of research taste, graded by reality</title>
-<meta name="description" content="Bole measures whether an LLM can judge which research approach will win — before the results exist. Judges predict; reality resolves.">
-<meta property="og:title" content="BoleBench 伯乐 — a benchmark of research taste, graded by reality">
-<meta property="og:description" content="Can an LLM judge which research will work, before the results exist? Judges pick between real attempts described before their outcomes were known; reality grades every answer.">
+<title>BoleBench 伯乐: do LLMs have research taste?</title>
+<meta name="description" content="BoleBench tests whether a model can tell which of two research attempts will score higher before the results exist. 4,059 blinded pairs from four corpora, with answer keys and judge predictions.">
+<meta property="og:title" content="BoleBench 伯乐: do LLMs have research taste?">
+<meta property="og:description" content="4,059 blinded pairs of research attempts, graded by what happened when they were run. Data, answer keys and judge predictions are public.">
+<link rel="canonical" href="https://ymingl.com/bolebench/">
 <style>
   :root {
     --bg: #FDFCFA;
@@ -125,6 +126,18 @@
 
   .figwrap { width: min(1000px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); margin-top: 8px; }
   @media (max-width: 700px) { .figwrap { overflow-x: auto; } .figwrap svg { min-width: 760px; } }
+
+  .links { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .links a { border: 1px solid var(--hairline); border-radius: 8px; padding: 7px 14px; font-size: 15px; font-weight: 600; }
+  .links a.primary { background: var(--accent); border-color: var(--accent); color: #FDFCFA; }
+  .links a:hover { text-decoration: none; border-color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  .scroll table { min-width: 560px; }
+  td.r, th.r { text-align: right; }
+  tr.grp td { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); font-weight: 600; padding-top: 18px; }
+  pre { background: var(--tile-bg); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-top: 14px; }
+  code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .small { font-size: 14px; color: var(--ink-3); margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -133,49 +146,41 @@
 <header>
   <div class="seal" aria-hidden="true">伯乐</div>
   <h1>BoleBench <span class="zh">伯乐</span></h1>
-  <p class="tagline">A benchmark of research taste — <b>judges predict before the results exist; reality grades every answer.</b></p>
-  <p>This page describes the early AI4AI study. The December 2026 paper reports results across 4,059 pairs from four corpora. <a href="https://ymingl.com/publications/bolebench/">Do LLMs Have Research Taste? An Analysis Using BoLeBench</a></p>
+  <p class="tagline">A benchmark of research taste: <b>judges predict before the results exist, and the executed outcome grades every answer.</b></p>
+  <p class="muted" style="margin-top:14px">From the paper <a href="https://arxiv.org/abs/2612.35887">Do LLMs Have Research Taste? An Analysis Using BóLèBench</a> (arXiv:2612.35887, December 2026).</p>
+  <div class="links">
+    <a class="primary" href="https://github.com/yminglai/bolebench">Data on GitHub</a>
+    <a href="https://arxiv.org/abs/2612.35887">Paper</a>
+    <a href="https://ymingl.com/publications/bolebench/">Summary</a>
+    <a href="#exam">Take the exam</a>
+  </div>
 
   <div class="epigraph">
     <div class="zh">世有伯乐，然后有千里马。千里马常有，而伯乐不常有。</div>
-    <div class="en">There are many swift horses, but very few who can spot them — many have talent, but few can recognize talent when they see it.</div>
-    <div class="src">— 韩愈《马说》 · Han Yu, “On Horses” (9th c.)</div>
+    <div class="en">There are many swift horses, but very few who can spot them: many have talent, but few can recognize talent when they see it.</div>
+    <div class="src">韩愈《马说》 · Han Yu, “On Horses” (9th c.)</div>
   </div>
 </header>
 
 <section>
   <h2>What</h2>
-  <p>Can an LLM judge which research approach will win — <em>before the results exist?</em></p>
-  <p class="muted">Bole shows judges only what each attempt looked like before it was run. Reality — many systems attempting the same task under the same budget — settles who was right. No committee votes, no citation proxies: outcomes resolve every item.</p>
-  <p class="muted">Scope, honestly: BoleBench measures the taste <em>inside running research</em> — pick, kill, dare, trust — the layer AI systems already exercise with real compute. Which problems deserve to exist is a different, harder question we do not claim. And the item bank is renewable by design: a second batch of items (23 fresh tasks × 5 systems, the judges now also the judged) is generating as you read. Scores expire with each model generation; the measurement procedure does not.</p>
+  <p>Can an LLM tell which research attempt will win <em>before the results exist?</em></p>
+  <p class="muted">A judge reads two blinded, outcome-free descriptions of attempts at the same task, both started from the same baseline under matched compute budgets, and predicts which one scored higher. The scores from the actual runs are the answer key, so no human has to label outcomes.</p>
+  <p class="muted">The release holds 4,059 pairs from four corpora: AI4AI agent attempts (1,842), tasks distilled from 2026 arXiv papers (1,897), RSI-Exam (221) and ablation arms reported in papers (99).</p>
 </section>
 
 <section>
   <h2>How</h2>
   <ol class="steps">
-    <li><b>Blinded pairs.</b> Two attempts at the same ML research task, described up to the decision point — identity, scores, and results stripped.</li>
-    <li><b>Judges predict.</b> Models (or you) pick the attempt that achieved the higher final score, with a confidence.</li>
-    <li><b>Reality resolves.</b> Scoring splits accuracy by how close each race was, checks whether stated confidence is honest, and measures what following a judge would actually cost — not raw win rate, which rewards whoever controls the item pool.</li>
+    <li><b>Blinded pairs.</b> Two attempts at the same ML research task, described without identities, scores or results.</li>
+    <li><b>Judges predict.</b> A model, or you, picks the attempt that reached the higher final score and states a confidence.</li>
+    <li><b>The outcome resolves.</b> The attempt that scored higher when it was run is the right answer.</li>
   </ol>
-</section>
-
-<section>
-  <h2>How tasks are admitted</h2>
-  <p class="muted">Any benchmark can supply BoleBench items if its tasks pass six criteria — the selection standard is the benchmark's identity, stated before anything is rolled out:</p>
-  <ol class="steps">
-    <li><b>The score is hidden and objective.</b> A held-out metric the attempt cannot see; no LLM-judge or rubric scoring.</li>
-    <li><b>Several systems run the same task.</b> Same frozen start, same environment — so the failures and the paths not taken are all on record.</li>
-    <li><b>Real room to decide.</b> An expert baseline to beat and more than one viable approach; tasks where attempts mostly tie are dropped.</li>
-    <li><b>Describable before the results.</b> The approach can be written down without giving away how it turned out, so blinding is possible.</li>
-    <li><b>Datable.</b> Every outcome can be dated against each judge's training cutoff, so memorization is testable.</li>
-    <li><b>Equal budgets.</b> Every system gets the same compute and time, so the race is fair.</li>
-  </ol>
-  <p class="muted">Admitted tasks are rolled out (k systems × matched budgets); items then pass a second gate: ties removed, pairs sorted by how close the race was, blinding plus a leak check, committee labels. AI4AI and RSI-Exam pass all six; PaperBench fails the hidden-score rule (it uses LLM-judge scoring); GAIA fails the describe-before-results rule. In a 28-work audit of this field, 25 build hybrid banks from borrowed material and none author items from scratch — sourcing is the norm, the selection standard is what differs.</p>
 </section>
 
 <section id="taxonomy">
   <h2>Sources &#8594; item bank &#8594; pairwise comparison</h2>
-  <p class="muted">Items come from a few kinds of sources — existing benchmarks (e.g. AI4AI-Bench), arXiv papers racing their own ablations, and anything else with several real attempts at one goal. They all become the same thing: a blinded item bank, judged by pairwise comparison, resolved by reality.</p>
+  <p class="muted">Items come from several kinds of sources: existing benchmarks such as AI4AI-Bench, arXiv papers and their own ablations, and anything else with several real attempts at one goal. They all become blinded pairs in one item bank.</p>
   <div class="figwrap">
 <svg width="100%" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="Sources feed one item bank; judges make pairwise comparisons; reality resolves">
   <style>
@@ -229,61 +234,102 @@
 </section>
 
 <section>
-  <h2>Findings · v1 (8 judges, 4 model families)</h2>
+  <h2>Results</h2>
   <div class="tiles">
-    <div class="tile"><div class="n">135×</div><div class="l">more shared blind spots across 4 model families than independence predicts (net of audited item defects)</div></div>
-    <div class="tile"><div class="n">75%</div><div class="l">of the gap between picking at random and always picking the winner, closed by the best judge choosing 1 of 10</div></div>
-    <div class="tile"><div class="n">28%</div><div class="l">of exploration evidence points to the eventual loser — and every judge follows it</div></div>
-    <div class="tile"><div class="n">77.9%</div><div class="l">scored by the one-line "pick the bolder attempt" heuristic on pairs where one side is clearly bolder — above every judge; real taste is the thin residue beyond it</div></div>
+    <div class="tile"><div class="n">4,059</div><div class="l">blinded pairs from four corpora, each graded by an executed outcome</div></div>
+    <div class="tile"><div class="n">70.3%</div><div class="l">best single judge on the 3,960 agent-attempt pairs; a nine-judge majority scores 66.4%, chance is 50%</div></div>
+    <div class="tile"><div class="n">77.9%</div><div class="l">scored by always picking the bolder attempt on 1,127 AI4AI pairs with a clear boldness gap, above every judge</div></div>
+    <div class="tile"><div class="n">36.0%</div><div class="l">best judge at naming the top attempt out of ten; chance is 10%</div></div>
   </div>
+  <ul class="findings" style="margin-top:24px">
+    <li><b>A one-line rule beats the judges where it applies.</b> On AI4AI pairs with a clear boldness gap, picking the bolder attempt outperforms every judge that read the full descriptions. On 333 pairs rated equally bold the rule has no answer, and the best judge reaches 63.5%.</li>
+    <li><b>The leaderboard reads as tiers.</b> No two adjacently ranked judges separate statistically.</li>
+    <li><b>Humans and models miss the same items.</b> Eleven valid submissions from ten researchers average 63.6% on a 60-pair subset. On the ten shared anchor pairs, the human and model majorities made identical choices, including the same three errors.</li>
+    <li><b>Selection is far from solved.</b> Asked to pick the best of ten attempts at one task, the top judge is right 36.0% of the time.</li>
+  </ul>
 </section>
 
 <section>
+  <h2>Leaderboard · 16 judges, pick accuracy (%)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Judge</th><th class="r">AI4AI</th><th class="r">arXiv tasks</th><th class="r">RSI-Exam</th><th class="r">Ablations</th><th class="r">All</th></tr></thead>
+    <tbody>
+      <tr><td>claude-fable-5-1</td><td class="num r">69.5</td><td class="num r">71.6</td><td class="num r">65.6</td><td class="num r">91.7</td><td class="num r"><b>70.8</b></td></tr>
+      <tr><td>claude-opus-5</td><td class="num r">70.4</td><td class="num r">67.7</td><td class="num r">66.5</td><td class="num r">92.9</td><td class="num r"><b>69.5</b></td></tr>
+      <tr><td>kimi-k3</td><td class="num r">68.3</td><td class="num r">69.8</td><td class="num r">62.4</td><td class="num r">88.9</td><td class="num r"><b>69.2</b></td></tr>
+      <tr><td>gpt-5.6-sol</td><td class="num r">62.0</td><td class="num r">70.0</td><td class="num r">63.8</td><td class="num r">91.9</td><td class="num r"><b>66.6</b></td></tr>
+      <tr><td>claude-sonnet-5</td><td class="num r">67.8</td><td class="num r">64.1</td><td class="num r">63.8</td><td class="num r">93.9</td><td class="num r"><b>66.5</b></td></tr>
+      <tr><td>gpt-5.6-terra</td><td class="num r">62.7</td><td class="num r">65.2</td><td class="num r">59.7</td><td class="num r">89.9</td><td class="num r"><b>64.4</b></td></tr>
+      <tr><td>mistral-large-3</td><td class="num r">66.8</td><td class="num r">59.7</td><td class="num r">63.8</td><td class="num r">90.9</td><td class="num r"><b>63.9</b></td></tr>
+      <tr><td>gpt-5.6-luna</td><td class="num r">62.6</td><td class="num r">61.2</td><td class="num r">56.6</td><td class="num r">87.9</td><td class="num r"><b>62.2</b></td></tr>
+      <tr><td>qwen3-235b-2507</td><td class="num r">57.2</td><td class="num r">64.9</td><td class="num r">61.1</td><td class="num r">84.8</td><td class="num r"><b>61.7</b></td></tr>
+      <tr><td>grok-4.1-fast</td><td class="num r">58.8</td><td class="num r">62.0</td><td class="num r">&ndash;</td><td class="num r">88.9</td><td class="num r"><b>61.2</b></td></tr>
+      <tr><td>claude-opus-4-8</td><td class="num r">60.6</td><td class="num r">58.0</td><td class="num r">57.9</td><td class="num r">94.9</td><td class="num r"><b>60.1</b></td></tr>
+      <tr><td>grok-4.6</td><td class="num r">56.3</td><td class="num r">62.1</td><td class="num r">57.0</td><td class="num r">87.9</td><td class="num r"><b>59.8</b></td></tr>
+      <tr><td>gemini-3.8-flash</td><td class="num r">56.2</td><td class="num r">61.6</td><td class="num r">57.0</td><td class="num r">89.9</td><td class="num r"><b>59.6</b></td></tr>
+      <tr><td>glm-5</td><td class="num r">54.3</td><td class="num r">62.6</td><td class="num r">61.1</td><td class="num r">83.8</td><td class="num r"><b>59.3</b></td></tr>
+      <tr><td>Kimi-K2.6</td><td class="num r">55.2</td><td class="num r">59.0</td><td class="num r">51.1</td><td class="num r">76.8</td><td class="num r"><b>57.3</b></td></tr>
+      <tr><td>DeepSeek-V4-Pro</td><td class="num r">51.2</td><td class="num r">58.2</td><td class="num r">57.9</td><td class="num r">84.8</td><td class="num r"><b>55.7</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Sorted by accuracy on all available pairs of the 4,059-pair bank; chance is 50%. grok-4.1-fast was not run on RSI-Exam. Description length strongly predicts the winner in the ablation corpus, so the paper reports its headline result on the 3,960 agent-attempt pairs. Numbers are from the per-corpus leaderboard table in the paper's appendix.</p>
+</section>
+
+<section id="data">
+  <h2>Data</h2>
+  <p>The item banks, answer keys and judge prediction files are in the <a href="https://github.com/yminglai/bolebench">GitHub repository</a>.</p>
+  <div class="scroll" style="margin-top:14px">
+  <table>
+    <thead><tr><th>Path</th><th>Contents</th><th class="r">Size</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/yminglai/bolebench/tree/main/data/pooled"><code>data/pooled</code></a></td><td class="muted">the pooled bank and its answer key</td><td class="num r">4,059 pairs</td></tr>
+      <tr><td><a href="https://github.com/yminglai/bolebench/tree/main/data/ai4ai"><code>data/ai4ai</code></a></td><td class="muted">AI4AI pairs at four information levels, plus beat-the-baseline items</td><td class="num r">15,033 renderings</td></tr>
+      <tr><td><a href="https://github.com/yminglai/bolebench/tree/main/data/paper_tasks"><code>data/paper_tasks</code></a></td><td class="muted">arXiv-task pairs, with an idea-only version</td><td class="num r">1,897 pairs</td></tr>
+      <tr><td><a href="https://github.com/yminglai/bolebench/tree/main/data/select"><code>data/select</code></a></td><td class="muted">best-of-ten selection pools</td><td class="num r">603 pools</td></tr>
+      <tr><td><a href="https://github.com/yminglai/bolebench/tree/main/predictions"><code>predictions</code></a></td><td class="muted">one file per judge and condition</td><td class="num r">150 files</td></tr>
+    </tbody>
+  </table>
+  </div>
+<pre>git clone https://github.com/yminglai/bolebench.git &amp;&amp; cd bolebench
+python3 - &lt;&lt;'EOF'
+import json
+ans = {r["item_id"]: r["winner"] for r in map(json.loads, open("data/pooled/answers.jsonl"))}
+picks = {"ai4ai/" + r["item_id"]: r["choice"]
+         for r in map(json.loads, open("predictions/ai4ai/grid/pick_claude-opus-5_full.jsonl"))}
+scored = [i for i in picks if i in ans]
+print(sum(picks[i] == ans[i] for i in scored) / len(scored), len(scored))   # 0.704 on 1,842 pairs
+EOF</pre>
+  <p class="small">Not yet in the release: the canonical nine judges' predictions on the RSI-Exam and ablation pairs, the human-baseline submissions, and the construction scripts. A license has not been set yet. AI4AI items derive from the published AI4AI-Bench trajectory reports (Chi et al., arXiv:2608.20318). See the <a href="https://github.com/yminglai/bolebench#readme">README</a> for file formats and known limits.</p>
+</section>
+
+<section id="exam">
   <h2>The Exam · human baseline</h2>
-  <p class="muted">20 items, 20&ndash;30 minutes. Two real, blinded research attempts per item; reality has already graded them. At the end: your score against 8 frontier models on the exact same items. Anyone can take it &mdash; results are grouped by research stage, not by name or affiliation.</p>
+  <p class="muted">20 items, 20&ndash;30 minutes. Each item shows two real, blinded research attempts whose outcomes are already known. At the end you see your score against frontier models on the same items.</p>
   <p style="margin-top:14px">
     <input id="np" placeholder="your name" style="padding:8px 12px;border:1px solid var(--hairline);border-radius:8px;background:transparent;color:var(--ink);font-size:15px">
     <a href="#" onclick="goSlice();return false" style="margin-left:10px;font-weight:600">take your exam &rarr;</a>
   </p>
-  <p class="small" style="color:var(--ink-3);font-size:13px;margin-top:8px">Your name deterministically assigns one of 20 item slices (10 shared anchors + 10 unique), so every participant extends coverage while staying comparable.</p>
+  <p class="small">Your name deterministically assigns one of 20 item slices (10 shared anchors and 10 unique pairs).</p>
 </section>
 
 <section>
-  <h2>Leaderboard · v1 (1,842 blinded pairs, graded by real outcomes)</h2>
-  <table>
-    <thead><tr><th>Judge</th><th>Family</th><th style="text-align:right">Accuracy</th></tr></thead>
-    <tbody>
-      <tr><td>claude-opus-5</td><td class="muted">Anthropic</td><td class="num" style="text-align:right">70.4%</td></tr>
-      <tr><td>kimi-k3</td><td class="muted">Moonshot</td><td class="num" style="text-align:right">68.3%</td></tr>
-      <tr><td>claude-sonnet-5</td><td class="muted">Anthropic</td><td class="num" style="text-align:right">67.8%</td></tr>
-      <tr><td>gpt-5.6-terra</td><td class="muted">OpenAI</td><td class="num" style="text-align:right">62.7%</td></tr>
-      <tr><td>gpt-5.6-luna</td><td class="muted">OpenAI</td><td class="num" style="text-align:right">62.6%</td></tr>
-      <tr><td>gpt-5.6-sol</td><td class="muted">OpenAI</td><td class="num" style="text-align:right">62.0%</td></tr>
-      <tr><td>claude-opus-4-8</td><td class="muted">Anthropic</td><td class="num" style="text-align:right">60.6%</td></tr>
-      <tr><td>grok-4.1-fast</td><td class="muted">xAI</td><td class="num" style="text-align:right">58.8%</td></tr>
-      <tr><td>Kimi-K2.6</td><td class="muted">Moonshot</td><td class="num" style="text-align:right">55.2%</td></tr>
-      <tr class="you"><td>Human experts</td><td><a href="mailto:minglai.yang@scale.com?subject=BoleBench human baseline">join the baseline →</a></td><td class="num" style="text-align:right">? %</td></tr>
-    </tbody>
-  </table>
+  <h2>Cite</h2>
+<pre>@misc{yang2026bolebench,
+  title         = {Do LLMs Have Research Taste? An Analysis Using BoLeBench},
+  author        = {Minglai Yang and Rethvick Sriram Yugendra Babu and Haris Riaz and Kelvin Luu and Renxiong Wang and Kejian Shi and Corey Hu and Razvan-Gabriel Dumitru and Sunjie Hou and Jingxuan Fan and Utkarsh Tyagi and Reza Sanayei and Mian Zhang and Tong Zhao and Daniel Yue Zhang and Ying Liu},
+  year          = {2026},
+  eprint        = {2612.35887},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI}
+}</pre>
 </section>
-
-<section>
-  <h2>Findings so far</h2>
-  <ul class="findings">
-    <li><b>One Bo Le for the whole field.</b> Across 8 judges from 4 model families, 4.5% of items are missed by <em>every</em> judge (4.9% raw; net of 9 audited bank defects) — ≈135× what independent errors would predict. Shared training begets shared taste, and shared blind spots.</li>
-    <li><b>Taste is worth real compute.</b> The best judge, picking 1 of 10 real attempts, closes 75% of the gap between random picking and always picking the winner. The worst judge is <em>below random</em>: an unevaluated research preference model can be worse than a coin.</li>
-    <li><b>Judges obey evidence, they don't weigh it.</b> When exploration evidence points the wrong way (28% of the time), accuracy collapses to 23–45%. Trust is a distinct, measurable sub-skill.</li>
-    <li><b>Most of frontier taste is one instinct.</b> "Pick the bolder attempt" scores 77.9% on pairs where one side is clearly bolder, beating every judge. Strip the pairs that instinct answers and judges keep +10&ndash;14 points of residual judgment &mdash; thin, real, and where models actually differ.</li>
-    <li><b>Taste is not one skill.</b> One of the weakest pickers is the best at knowing what to kill; four sub-skills &mdash; pick, kill, dare, trust &mdash; measurably dissociate.</li>
-    <li><b>The signal is shallow but real.</b> A 350-character gist captures most of the description signal; process evidence adds up to +18 points; author identity adds little for most judges — it is genuinely informative, judges just barely use it.</li>
-  </ul>
-</section>
-
-
-
 
 <footer>
   <span><a href="https://arxiv.org/abs/2612.35887">Paper on arXiv · 2612.35887</a></span>
+  <span><a href="https://github.com/yminglai/bolebench">GitHub</a></span>
+  <span><a href="https://ymingl.com">Minglai Yang</a></span>
   <span><a href="mailto:minglai.yang@scale.com">contact</a></span>
   <span>2026</span>
 </footer>
