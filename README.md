@@ -1,12 +1,79 @@
-# BoleBench data release
+<h1 align="center">BoleBench 伯乐</h1>
 
-Data and judge predictions for *Do LLMs Have Research Taste? An Analysis Using BóLèBench* (arXiv:2612.35887).
+<p align="center"><b>Do LLMs Have Research Taste? An Analysis Using BoLeBench</b></p>
 
-Each item shows two blinded, outcome-free descriptions (A and B) of attempts at the same task. The answer key says which attempt scored higher when it was actually run.
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.35887"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.35887-b31b1b.svg"></a>
+  <a href="https://ymingl.com/bolebench/"><img alt="Project page" src="https://img.shields.io/badge/project-page-1f6feb.svg"></a>
+  <img alt="Pairs" src="https://img.shields.io/badge/pairs-4%2C059-2ea44f.svg">
+  <img alt="Judges" src="https://img.shields.io/badge/judges-16-8250df.svg">
+</p>
 
-Project page: <https://ymingl.com/bolebench/>
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.35887">Paper</a> ·
+  <a href="https://ymingl.com/bolebench/">Project page</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#leaderboard">Leaderboard</a> ·
+  <a href="#citation">Citation</a>
+</p>
 
-**License:** not set yet. Until one is added, please ask before redistributing; see "Sources" for the attribution owed to AI4AI-Bench.
+> 世有伯乐，然后有千里马。千里马常有，而伯乐不常有。
+> There are many swift horses, but very few who can spot them.
+
+BoleBench asks whether a model can tell, before seeing any result, which of two research attempts will pay off. Each item shows two blinded, outcome-free descriptions (A and B) of attempts at the same task under the same baseline and budget. Both attempts were actually run, failures included, and the executed scores are the answer key.
+
+## Highlights
+
+| | |
+|---|---|
+| **4,059** | blinded pairs from four corpora, each graded by an executed outcome |
+| **77.9%** | scored by always picking the bolder attempt on the 1,127 AI4AI pairs with a clear boldness gap, above every judge |
+| **70.3%** | best single judge on the 3,960 agent-attempt pairs; a nine-judge majority scores 66.4%, chance is 50% |
+| **36.0%** | best judge at naming the top attempt out of ten; chance is 10% |
+
+Pooled bank by corpus: AI4AI agent attempts (1,842), tasks distilled from arXiv papers (1,897), RSI-Exam (221), and paper ablations (99).
+
+## Leaderboard
+
+Select-best accuracy (%) on the full description; chance is 50%. Sorted by accuracy on all available pairs.
+
+| Judge | AI4AI | arXiv tasks | RSI-Exam | Ablations | All |
+|---|--:|--:|--:|--:|--:|
+| claude-fable-5-1 | 69.5 | 71.6 | 65.6 | 91.7 | **70.8** |
+| claude-opus-5 | 70.4 | 67.7 | 66.5 | 92.9 | 69.5 |
+| kimi-k3 | 68.3 | 69.8 | 62.4 | 88.9 | 69.2 |
+| gpt-5.6-sol | 62.0 | 70.0 | 63.8 | 91.9 | 66.6 |
+| claude-sonnet-5 | 67.8 | 64.1 | 63.8 | 93.9 | 66.5 |
+| gpt-5.6-terra | 62.7 | 65.2 | 59.7 | 89.9 | 64.4 |
+| mistral-large-3 | 66.8 | 59.7 | 63.8 | 90.9 | 63.9 |
+| gpt-5.6-luna | 62.6 | 61.2 | 56.6 | 87.9 | 62.2 |
+| qwen3-235b-2507 | 57.2 | 64.9 | 61.1 | 84.8 | 61.7 |
+| grok-4.1-fast | 58.8 | 62.0 | – | 88.9 | 61.2 |
+| claude-opus-4-8 | 60.6 | 58.0 | 57.9 | 94.9 | 60.1 |
+| grok-4.6 | 56.3 | 62.1 | 57.0 | 87.9 | 59.8 |
+| gemini-3.8-flash | 56.2 | 61.6 | 57.0 | 89.9 | 59.6 |
+| glm-5 | 54.3 | 62.6 | 61.1 | 83.8 | 59.3 |
+| Kimi-K2.6 | 55.2 | 59.0 | 51.1 | 76.8 | 57.3 |
+| DeepSeek-V4-Pro | 51.2 | 58.2 | 57.9 | 84.8 | 55.7 |
+
+grok-4.1-fast was not run on RSI-Exam. Description length strongly predicts the winner on the ablation pairs, so that column is not part of the headline numbers. Adjacent ranks are not statistically separated; read the table as tiers.
+
+## Quick start
+
+```bash
+git clone https://github.com/yminglai/bolebench.git && cd bolebench
+```
+
+```python
+import json
+ans = {r["item_id"]: r["winner"] for r in map(json.loads, open("data/pooled/answers.jsonl"))}
+picks = {"ai4ai/" + r["item_id"]: r["choice"]
+         for r in map(json.loads, open("predictions/ai4ai/grid/pick_claude-opus-5_full.jsonl"))}
+scored = [i for i in picks if i in ans]
+print(sum(picks[i] == ans[i] for i in scored) / len(scored), len(scored))   # 0.704 on 1,842 pairs
+```
+
+To score your own judge, write one row per item with `item_id` and `choice` (`A` or `B`) and compare against the answer key in the same way.
 
 ## Contents
 
@@ -26,9 +93,9 @@ Project page: <https://ymingl.com/bolebench/>
 | `predictions/` | one JSONL file per judge and condition (see below) | 150 files |
 | `docs/COMBINED.md` | how the pooled bank was assembled, with the per-corpus accuracy table | |
 | `MANIFEST.sha256` | checksum of every data, prediction and docs file | |
-| `index.html`, `bole-quiz-*.html` | the project page and the human-baseline exam | |
+| `index.html`, `exam/` | the project page and the human-baseline exam (20 item slices) | |
 
-Pooled bank by corpus: `ai4ai` 1,842, `paper-tasks` 1,897, `rsi-exam` 221, `arxiv-ablations` 99. Pooled item ids are `<corpus>/<original id>`.
+Corpus names in the files are `ai4ai`, `paper-tasks`, `rsi-exam` and `arxiv-ablations`. Pooled item ids are `<corpus>/<original id>`.
 
 ## Predictions
 
@@ -47,19 +114,6 @@ A pick row has `item_id`, `choice` (`A` or `B`) and `conf`; later runs also reco
 
 Rows left by failed API calls (rate limits, timeouts, unparseable replies) were removed from the prediction files: 2,328 rows in total. Every row that carries an answer is unchanged. Items a judge never answered are simply absent from its file.
 
-## Checking the release
-
-Accuracy recomputed from these files matches `docs/COMBINED.md`, for example claude-opus-5: 0.704 on the 1,842 AI4AI pairs (full level) and 0.677 on 1,895 arXiv-task pairs.
-
-```python
-import json
-ans = {r["item_id"]: r["winner"] for r in map(json.loads, open("data/pooled/answers.jsonl"))}
-picks = {"ai4ai/" + r["item_id"]: r["choice"]
-         for r in map(json.loads, open("predictions/ai4ai/grid/pick_claude-opus-5_full.jsonl"))}
-scored = [i for i in picks if i in ans]
-print(sum(picks[i] == ans[i] for i in scored) / len(scored), len(scored))
-```
-
 ## Known limits of this release
 
 - Predictions of the nine canonical judges on the `rsi-exam` and `arxiv-ablations` pairs are not included; only the seven extended judges cover those two corpora here.
@@ -71,3 +125,21 @@ print(sum(picks[i] == ans[i] for i in scored) / len(scored), len(scored))
 ## Sources
 
 AI4AI items derive from the published AI4AI-Bench trajectory reports (Chi et al., arXiv:2608.20318). Attribution is required.
+
+## License
+
+Not set yet. Until one is added, please ask before redistributing.
+
+## Citation
+
+```bibtex
+@misc{yang2026llmsresearchtasteanalysis,
+      title={Do LLMs Have Research Taste? An Analysis Using BoLeBench},
+      author={Minglai Yang and Rethvick Sriram Yugendra Babu and Haris Riaz and Kelvin Luu and Renxiong Wang and Kejian Shi and Corey Hu and Razvan-Gabriel Dumitru and Sunjie Hou and Jingxuan Fan and Utkarsh Tyagi and Reza Sanayei and Mian Zhang and Tong Zhao and Daniel Yue Zhang and Ying Liu},
+      year={2026},
+      eprint={2612.35887},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2612.35887},
+}
+```
