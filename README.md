@@ -56,7 +56,10 @@ Select-best accuracy (%) on the full description; chance is 50%. Sorted by accur
 | Kimi-K2.6 | 55.2 | 59.0 | 51.1 | 76.8 | 57.3 |
 | DeepSeek-V4-Pro | 51.2 | 58.2 | 57.9 | 84.8 | 55.7 |
 
-grok-4.1-fast was not run on RSI-Exam. Description length strongly predicts the winner on the ablation pairs, so that column is not part of the headline numbers. Adjacent ranks are not statistically separated; read the table as tiers.
+grok-4.1-fast was not run on RSI-Exam. Adjacent ranks are not statistically separated; read the table as tiers.
+
+> [!NOTE]
+> **The ablation pairs are optional, and we do not recommend them for headline numbers.** Their outcomes are ablation results reported in 37 public arXiv papers from August 2026, so a model whose training data includes those papers may already have seen the answers. Description length alone also predicts the winner on about three of four ablation pairs. The paper reports its headline results on the 3,960 agent-attempt pairs (AI4AI, arXiv tasks, RSI-Exam), and the "All" column above is shown only for completeness.
 
 ## Quick start
 
@@ -89,7 +92,7 @@ To score your own judge, write one row per item with `item_id` and `choice` (`A`
 | `data/paper_tasks/answers.json` | answer key keyed by item id (`w` is the winner), with attempt and harness ids | 1,897 items |
 | `data/paper_tasks/items_idea_only.jsonl` | the same pairs with constants and identifiers masked | 1,897 rows |
 | `data/select/` | best-of-ten selection: 603 pools and the prompts shown to judges | 603 rows each |
-| `data/cot300/items300.jsonl` | the 300-pair subset used for the rationale condition | 300 rows |
+| `data/cot300/items300.jsonl` | the subset used for the rationale condition: 75 pairs each from AI4AI, arXiv tasks and ablations, 71 from RSI-Exam | 296 rows |
 | `predictions/` | one JSONL file per judge and condition (see below) | 150 files |
 | `docs/COMBINED.md` | how the pooled bank was assembled, with the per-corpus accuracy table | |
 | `MANIFEST.sha256` | checksum of every data, prediction and docs file | |
@@ -116,6 +119,8 @@ Rows left by failed API calls (rate limits, timeouts, unparseable replies) were 
 
 ## Known limits of this release
 
+- The `arxiv-ablations` corpus may be contaminated by model training data and is strongly length-sensitive (see the note under the leaderboard). Six of its 99 answer rows have no `gap` value.
+- Two AI4AI grid files (`pick_claude-opus-5_full.jsonl`, `pick_gpt-5.6-sol_full.jsonl`) also hold 300 rows with ids `pickm-v1.0-*`. These are order-swapped showings of the matching `pick-v1.0-*` items, and `choice` is in the labels as shown, so a consistent judge gives the opposite letter. Drop them when computing accuracy against the answer key.
 - Predictions of the nine canonical judges on the `rsi-exam` and `arxiv-ablations` pairs are not included; only the seven extended judges cover those two corpora here.
 - The human-baseline submissions are not included.
 - The construction and scoring scripts are not included yet.
